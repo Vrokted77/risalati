@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بريد الصباح – لوحة الإرسال</title>
+<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<small>لوحة الإرسال – خاصة بكِ</small>
+<h1>بريد الصباح</h1>
+<p>من إدارة المرحلة الابتدائية</p>
+</header>
+<main>
+<section class="air" id="lock">
+<form class="card form" id="lockForm">
+<h2>اللوحة مقفلة</h2>
+<label for="pin">كلمة المرور</label>
+<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+<p class="err" id="lockErr" role="alert" hidden></p>
+<div class="row"><button class="btn" id="unlockBtn">افتحي اللوحة</button></div>
+</form>
+</section>
+<section class="air" id="panel" hidden>
+<div class="card form">
+<h2>رسالة جديدة</h2>
+<p class="hint">اكتبي الرسالة وجهّزي رابطها، والمعلمة تفتح الرابط وتشوفها بس.</p>
+<label for="toName">اسم المعلمة (اختياري)</label>
+<input id="toName" type="text" maxlength="40" placeholder="مثال: أ/ نورة — اتركيه فاضي لرسالة لكل المعلمات" autocomplete="off">
+<label for="ready">رسالة جاهزة (اختياري)</label>
+<select id="ready"><option value="">— اختاري رسالة جاهزة —</option></select>
+<label for="msg">الرسالة</label>
+<textarea id="msg" rows="6" maxlength="500" placeholder="اكتبي رسالتكِ هنا…"></textarea>
+<div class="cnt" id="cnt">0 / 500</div>
+<p class="err" id="err" hidden>اكتبي الرسالة أول.</p>
+<div class="preview" aria-live="polite">
+<span class="tag">رسالة الصباح ✦</span>
+<h3 id="pvTo"></h3>
+<p id="pvText"></p>
+<p style="margin-top:10px;font-weight:600;color:var(--brown)">إدارة المرحلة الابتدائية</p>
+</div>
+<div class="row"><button class="btn" id="makeBtn" type="button">جهّزي الرابط</button><button class="btn ghost" id="clearBtn" type="button">رسالة جديدة</button></div>
+<div class="out" id="out" hidden>
+<div class="url" id="url"></div>
+<div class="row" style="margin-top:12px">
+<a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">أرسليه واتساب</a>
+<button class="btn" id="copyBtn" type="button">نسخ الرابط</button>
+<a class="btn ghost" id="tryBtn" href="#" target="_blank" rel="noopener">جرّبي الرابط</a>
+</div>
+<p id="copied" hidden></p>
+</div>
+</div>
+</section>
+<p class="foot">لا تشاركي هذه الصفحة مع أحد · الصفحة اللي تفتحها المعلمات منفصلة</p>
+</main>
+<script>
+{
+const VIEW=new URL('./',location.href).href;
+const $=i=>document.getElementById(i);
+const enc=async o=>{const p=new TextEncoder().encode(JSON.stringify(o)),g=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,p));
+return's'+btoa(String.fromCharCode(...g,...p)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'z'};
+const READY=["صباحكِ نور وعطاء، شكرًا لجهودكِ الجميلة مع طالباتنا.", "صباح الخير يا معلّمتنا الغالية، حضوركِ يصنع فرقًا كل يوم.", "نبدأ يومنا بالشكر لكِ، فأنتِ قدوة نفخر بها.", "صباحٌ يتجدّد برؤيتكِ وسماع صوتكِ.", "صباح الورد لمن يجعل حضورها أوّل اليوم أجمل.", "صباحكِ يشبه ابتسامتكِ، يترك في القلب أثرًا جميلًا.", "ما أجمل الصباح حين يبدأ بضحكتكِ وحديثكِ.", "صباحٌ يليق بقلبكِ، فيه من الفرح بقدر ما تمنحين من جمال.", "شكرًا لأنكِ تزرعين في طالباتنا كل صباح شيئًا جميلًا.", "صباح العطاء لمعلّمةٍ تصنع الفرق بصمت.", "يومكِ مليء بالتوفيق، وقلبكِ مليء بالرضا.", "أسبوع موفّق مليء بالإنجاز، وجزاكِ الله خيرًا على ما تقدّمين."];
+$('ready').insertAdjacentHTML('beforeend',READY.map((r,i)=>'<option value="'+i+'">'+r+'</option>').join(''));
+const V={"salt": "t0NogegNOkyn28Ta9ZnWdw==", "iv": "F66HjsfQVXcb5gJb", "n": 600000, "ct": "vf8p/vKXwLr3BoLJK7TlM2gCB1NzLavXowhr0dVk5nvEUpaYKM3ctu5BfAZ1plKfwr57/lgTFI1CNvm4obgfd3JoTYIJYXKOOmyqanSpAY9ei1tzsy7Tp0bPoLEo3lAY/8Cg8DrEFzLA4QA+XPWcnQofdWskd5WHLuHoCUdUdRxW9oDhAaOFVkTvULRKfJs9ySYGpdHVzzn0TA=="};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),te=new TextEncoder();
+const store={get(){try{return JSON.parse(localStorage.getItem('bareed-panel'))||{}}catch(e){return{}}},set(o){try{localStorage.setItem('bareed-panel',JSON.stringify(o))}catch(e){}}};
+let key=null;const secret=/^#[0-9a-f]{32}$/.test(location.hash)?location.hash.slice(1):store.get().s||'';
+async function unlock(pin){
+const m=await crypto.subtle.importKey('raw',te.encode(secret+':'+pin),'PBKDF2',false,['deriveKey']);
+const a=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(V.salt),iterations:V.n},m,{name:'AES-GCM',length:256},false,['decrypt']);
+const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(V.iv)},a,b64(V.ct));
+key=await crypto.subtle.importKey('pkcs8',d,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+store.set({s:secret,p:pin});$('lock').hidden=true;$('panel').hidden=false;
+}
+const lockMsg=t=>{$('lockErr').textContent=t;$('lockErr').hidden=!t};
+if(!secret)lockMsg('افتحي اللوحة من رابطها الكامل أول مرة.');
+$('lockForm').addEventListener('submit',async e=>{e.preventDefault();if(!secret)return;
+const p=$('pin').value.trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);$('unlockBtn').disabled=true;lockMsg('');
+try{await unlock(p)}catch(x){lockMsg('كلمة المرور غير صحيحة.')}$('unlockBtn').disabled=false});
+if(secret&&store.get().p)unlock(store.get().p).catch(()=>{});
+let link='';
+const upd=()=>{const t=$('toName').value.trim();$('pvTo').textContent=t?'إلى '+t:'صباح الخير يا معلّماتنا';$('pvText').textContent=$('msg').value.trim()||'…';$('cnt').textContent=$('msg').value.length+' / 500';$('out').hidden=true;$('err').hidden=true};
+$('toName').addEventListener('input',upd);$('msg').addEventListener('input',upd);
+$('ready').addEventListener('change',()=>{const v=$('ready').value;if(v!==''){$('msg').value=READY[+v];upd()}});
+upd();
+$('makeBtn').addEventListener('click',async()=>{
+const t=$('toName').value.trim(),m=$('msg').value.trim();
+if(!m){$('err').hidden=false;$('msg').focus();return}
+const o={m};if(t)o.t=t;link=VIEW+'#'+await enc(o);
+$('url').textContent=link;$('tryBtn').href=link;
+$('waBtn').href='https://wa.me/?text='+encodeURIComponent((t?'إلى '+t+'\n':'')+'وصلتكِ رسالة صباحية من إدارة المرحلة الابتدائية، افتحيها من هنا:\n'+link);
+$('copied').hidden=true;$('out').hidden=false;
+});
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link);$('copied').textContent='تم النسخ ✓'}catch(e){$('copied').textContent='انسخي الرابط من المربع فوق'}$('copied').hidden=false});
+$('clearBtn').addEventListener('click',()=>{$('toName').value='';$('msg').value='';$('ready').value='';upd();$('toName').focus()});
+}
+</script>
+</body>
+</html>
