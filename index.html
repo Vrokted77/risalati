@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بريد الصباح</title>
+<meta property="og:title" content="💌 وصلتكِ رسالة صباحية">
+<meta property="og:description" content="من إدارة المرحلة الابتدائية – مدارس البسّام الأهلية">
+<meta property="og:image" content="https://vrokted77.github.io/risalati/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -41,17 +47,18 @@
 </section>
 <p class="foot">مدارس البسّام الأهلية · مجمع البنات</p>
 </main>
+<script src="codec.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
 const DEF_TEXT=$('gText').textContent;
 const PUB='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7dQkwtd5jwhP9J5PUDQcE/cNXta5wAModd3kKhKA00c+/75v2DFVGVMu245HlsCMgLsXgJtkVrRH2ErtefvkHQ==';
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dec(h){try{if(!/^s[\w-]+z$/.test(h))return null;
+async function dec(h){try{if(!/^[sn][\w-]+z$/.test(h))return null;
 const d=b64(h.slice(1,-1).replace(/-/g,'+').replace(/_/g,'/'));
 const alg={name:'ECDSA',namedCurve:'P-256'},k=await crypto.subtle.importKey('spki',b64(PUB),alg,false,['verify']);
 if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,d.slice(0,64),d.slice(64)))return null;
-return JSON.parse(new TextDecoder().decode(d.slice(64)))}catch(e){return null}}
+return h[0]==='n'?unpackMsg(d.slice(64)):JSON.parse(new TextDecoder().decode(d.slice(64)))}catch(e){return null}}
 let gift=null;
 const show=id=>{for(const s of['s1','s2'])$(s).hidden=s!==id;window.scrollTo({top:0,behavior:'smooth'})};
 async function route(){

@@ -46,7 +46,7 @@
 <div class="url" id="url"></div>
 <div class="row" style="margin-top:12px">
 <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">أرسليه واتساب</a>
-<button class="btn" id="copyBtn" type="button">نسخ الرابط</button>
+<button class="btn" id="copyBtn" type="button">نسخ الرسالة والرابط</button>
 <a class="btn ghost" id="tryBtn" href="#" target="_blank" rel="noopener">جرّبي الرابط</a>
 </div>
 <p id="copied" hidden></p>
@@ -55,13 +55,13 @@
 </section>
 <p class="foot">لا تشاركي هذه الصفحة مع أحد · الصفحة اللي تفتحها المعلمات منفصلة</p>
 </main>
+<script src="codec.js"></script>
 <script>
 {
-const VIEW=new URL('./',location.href).href;
+const VIEW=new URL('./?r',location.href).href;
 const $=i=>document.getElementById(i);
-const enc=async o=>{const p=new TextEncoder().encode(JSON.stringify(o)),g=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,p));
-return's'+btoa(String.fromCharCode(...g,...p)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'z'};
-const READY=["صباحكِ نور وعطاء، شكرًا لجهودكِ الجميلة مع طالباتنا.", "صباح الخير يا معلّمتنا الغالية، حضوركِ يصنع فرقًا كل يوم.", "نبدأ يومنا بالشكر لكِ، فأنتِ قدوة نفخر بها.", "صباحٌ يتجدّد برؤيتكِ وسماع صوتكِ.", "صباح الورد لمن يجعل حضورها أوّل اليوم أجمل.", "صباحكِ يشبه ابتسامتكِ، يترك في القلب أثرًا جميلًا.", "ما أجمل الصباح حين يبدأ بضحكتكِ وحديثكِ.", "صباحٌ يليق بقلبكِ، فيه من الفرح بقدر ما تمنحين من جمال.", "شكرًا لأنكِ تزرعين في طالباتنا كل صباح شيئًا جميلًا.", "صباح العطاء لمعلّمةٍ تصنع الفرق بصمت.", "يومكِ مليء بالتوفيق، وقلبكِ مليء بالرضا.", "أسبوع موفّق مليء بالإنجاز، وجزاكِ الله خيرًا على ما تقدّمين."];
+const enc=async o=>{const p=packMsg(o),g=new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,p));
+return'n'+btoa(String.fromCharCode(...g,...p)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'z'};
 $('ready').insertAdjacentHTML('beforeend',READY.map((r,i)=>'<option value="'+i+'">'+r+'</option>').join(''));
 const V={"salt": "t0NogegNOkyn28Ta9ZnWdw==", "iv": "F66HjsfQVXcb5gJb", "n": 600000, "ct": "vf8p/vKXwLr3BoLJK7TlM2gCB1NzLavXowhr0dVk5nvEUpaYKM3ctu5BfAZ1plKfwr57/lgTFI1CNvm4obgfd3JoTYIJYXKOOmyqanSpAY9ei1tzsy7Tp0bPoLEo3lAY/8Cg8DrEFzLA4QA+XPWcnQofdWskd5WHLuHoCUdUdRxW9oDhAaOFVkTvULRKfJs9ySYGpdHVzzn0TA=="};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),te=new TextEncoder();
@@ -80,7 +80,7 @@ $('lockForm').addEventListener('submit',async e=>{e.preventDefault();if(!secret)
 const p=$('pin').value.trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);$('unlockBtn').disabled=true;lockMsg('');
 try{await unlock(p)}catch(x){lockMsg('كلمة المرور غير صحيحة.')}$('unlockBtn').disabled=false});
 if(secret&&store.get().p)unlock(store.get().p).catch(()=>{});
-let link='';
+let link='',text='';
 const upd=()=>{const t=$('toName').value.trim();$('pvTo').textContent=t?'إلى '+t:'صباح الخير يا معلّماتنا';$('pvText').textContent=$('msg').value.trim()||'…';$('cnt').textContent=$('msg').value.length+' / 500';$('out').hidden=true;$('err').hidden=true};
 $('toName').addEventListener('input',upd);$('msg').addEventListener('input',upd);
 $('ready').addEventListener('change',()=>{const v=$('ready').value;if(v!==''){$('msg').value=READY[+v];upd()}});
@@ -90,10 +90,11 @@ const t=$('toName').value.trim(),m=$('msg').value.trim();
 if(!m){$('err').hidden=false;$('msg').focus();return}
 const o={m};if(t)o.t=t;link=VIEW+'#'+await enc(o);
 $('url').textContent=link;$('tryBtn').href=link;
-$('waBtn').href='https://wa.me/?text='+encodeURIComponent((t?'إلى '+t+'\n':'')+'وصلتكِ رسالة صباحية من إدارة المرحلة الابتدائية، افتحيها من هنا:\n'+link);
+text='💌 *بريد الصباح*\n\n'+(t?'إلى '+t+' 🌷\n':'')+'وصلتكِ رسالة صباحية من إدارة المرحلة الابتدائية\n\nافتحي الظرف من هنا 👇\n'+link;
+$('waBtn').href='https://wa.me/?text='+encodeURIComponent(text);
 $('copied').hidden=true;$('out').hidden=false;
 });
-$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(link);$('copied').textContent='تم النسخ ✓'}catch(e){$('copied').textContent='انسخي الرابط من المربع فوق'}$('copied').hidden=false});
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);$('copied').textContent='تم النسخ ✓'}catch(e){$('copied').textContent='انسخي الرابط من المربع فوق'}$('copied').hidden=false});
 $('clearBtn').addEventListener('click',()=>{$('toName').value='';$('msg').value='';$('ready').value='';upd();$('toName').focus()});
 }
 </script>
