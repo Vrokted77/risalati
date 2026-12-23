@@ -46,7 +46,7 @@
 <div class="url" id="url"></div>
 <div class="row" style="margin-top:12px">
 <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">أرسليه واتساب</a>
-<button class="btn" id="copyBtn" type="button">نسخ الرسالة والرابط</button>
+<button class="btn" id="copyBtn" type="button">نسخ الرابط</button>
 <a class="btn ghost" id="tryBtn" href="#" target="_blank" rel="noopener">جرّبي الرابط</a>
 </div>
 <p id="copied" hidden></p>
@@ -90,7 +90,7 @@ const t=$('toName').value.trim(),m=$('msg').value.trim();
 if(!m){$('err').hidden=false;$('msg').focus();return}
 const o={m};if(t)o.t=t;link=VIEW+'#'+await enc(o);
 $('url').textContent=link;$('tryBtn').href=link;
-text='💌 *بريد الصباح*\n\n'+(t?'إلى '+t+' 🌷\n':'')+'وصلتكِ رسالة صباحية من إدارة المرحلة الابتدائية\n\nافتحي الظرف من هنا 👇\n'+link;
+text=link;
 $('waBtn').href='https://wa.me/?text='+encodeURIComponent(text);
 $('copied').hidden=true;$('out').hidden=false;
 });
